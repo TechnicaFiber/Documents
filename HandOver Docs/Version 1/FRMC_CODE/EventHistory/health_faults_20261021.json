@@ -1,0 +1,93 @@
+[
+  {
+    "timestamp": "2026-10-21T10:45:19.7540845Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-10-21T10:45:19.7540845Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-10-21T10:50:31.1494459Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-10-21T10:45:19.7540845Z",
+    "clearedAt": "2026-10-21T10:50:31.1494459Z"
+  },
+  {
+    "timestamp": "2026-10-21T10:51:19.7365979Z",
+    "faultId": 3,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 48.5767873,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 49 seconds",
+    "details": "Last communication: 2026-10-21 10:50:31",
+    "firstDetectedAt": "2026-10-21T10:51:19.7365979Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-10-21T11:01:01.2767922Z",
+    "faultId": 3,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 528.581086,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 49 seconds",
+    "details": "Last communication: 2026-10-21 10:50:31",
+    "firstDetectedAt": "2026-10-21T10:51:19.7365979Z",
+    "clearedAt": "2026-10-21T11:01:01.2767922Z"
+  },
+  {
+    "timestamp": "2026-10-21T11:01:19.7179887Z",
+    "faultId": 4,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 17.9639353,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 18 seconds",
+    "details": "Last communication: 2026-10-21 11:01:01",
+    "firstDetectedAt": "2026-10-21T11:01:19.7179887Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-10-21T11:11:31.8797687Z",
+    "faultId": 4,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 617.9720509,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 18 seconds",
+    "details": "Last communication: 2026-10-21 11:01:01",
+    "firstDetectedAt": "2026-10-21T11:01:19.7179887Z",
+    "clearedAt": "2026-10-21T11:11:31.8797687Z"
+  },
+  {
+    "timestamp": "2026-10-21T11:13:19.726717Z",
+    "faultId": 5,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 107.3245763,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 107 seconds",
+    "details": "Last communication: 2026-10-21 11:11:32",
+    "firstDetectedAt": "2026-10-21T11:13:19.726717Z",
+    "clearedAt": null
+  }
+]

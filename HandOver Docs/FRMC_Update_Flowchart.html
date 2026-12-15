@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRMC Update Deep Flowchart: FRCM OTA vs Offline USB</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-inner: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --ota: #2563eb;
+      --usb: #059669;
+      --pkg: #d97706;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      background: var(--card-inner);
+    }
+    .badge.muted { color: var(--muted); font-weight: 500; }
+    h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    p { margin: 0; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    button { font-family: inherit; cursor: pointer; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+    }
+    .tabs button {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px 8px 0 0;
+    }
+    .tabs button.active {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--primary);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 960px) { .main-grid { grid-template-columns: 2fr 1fr; } }
+    .col-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .col-2 { grid-template-columns: 1fr 1fr; } }
+    .col-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 720px) { .col-6 { grid-template-columns: repeat(6, 1fr); } }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      font-size: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card-inner);
+      white-space: nowrap;
+    }
+    .node-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .node-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .node-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    }
+    .node-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .node-sub { font-size: 12px; color: var(--muted); }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+
+    .arrow-v {
+      width: 2px;
+      height: 16px;
+      margin: 2px auto;
+      background: var(--border);
+      position: relative;
+    }
+    .arrow-v::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .hidden { display: none !important; }
+
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .insp-list { margin: 8px 0 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+    .insp-list li { margin-bottom: 6px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .step-chip {
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-inner);
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="badges">
+        <span class="badge">In-Depth Firmware Update Pipeline</span>
+        <span class="badge muted">FRCM Desktop OTA (Port 6164) &amp; Offline USB Pendrive</span>
+      </div>
+      <h1>How FRMC Updates Work Internally (Packaging &rarr; Transport &rarr; Verify &rarr; Backup &rarr; BIT &rarr; Rollback)</h1>
+      <p class="subtitle">Offline-ready interactive chart &mdash; click any block below to inspect exact C# classes, PowerShell/Bash scripts, RAM staging paths, crypto keys, and rollback behavior.</p>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button onclick="switchTab('e2e')" id="tab-e2e" class="active">1. End-to-End Comparison</button>
+      <button onclick="switchTab('pkg')" id="tab-pkg">2. Build &amp; Sign (.zip)</button>
+      <button onclick="switchTab('frcm')" id="tab-frcm">3. FRCM OTA (Port 6164)</button>
+      <button onclick="switchTab('usb')" id="tab-usb">4. Offline USB Flow</button>
+      <button onclick="switchTab('engine')" id="tab-engine">5. UpdateAgent Engine &amp; Rollback</button>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-grid">
+      <main class="stack">
+
+        <!-- TAB 1: E2E -->
+        <section id="panel-e2e" class="stack">
+          <button onclick="inspect('pkg-build')" data-node="pkg-build" class="node-btn card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="mono" style="font-size:12px; font-weight:700; color:var(--pkg)">Stage 0 &bull; Factory Build PC</span>
+              <span class="pill">package_usb_update.ps1</span>
+            </div>
+            <div class="node-title">Sign (RSA-2048) + Encrypt (.pkg) &rarr; ABCD123.zip or ABCD123_f.zip</div>
+            <div class="node-sub">
+              Uses <span class="mono">frmc_private.pem</span> on Build PC only. Excludes plaintext binary, PDBs, <span class="mono">license.*</span>, <span class="mono">localhost.pfx</span>. Includes <span class="mono">Config/</span> &amp; <span class="mono">Scripts/</span> (LF) when <span class="mono">-IncludeConfigs</span> is passed.
+            </div>
+          </button>
+
+          <div class="col-2">
+            <!-- FRCM OTA -->
+            <div class="card stack">
+              <div class="card-head">
+                <div>
+                  <div class="mono" style="font-size:12px; font-weight:700; color:var(--ota)">Path A &bull; Ethernet OTA</div>
+                  <h2>FRCM Desktop App</h2>
+                </div>
+                <span class="pill">Port 6164</span>
+              </div>
+
+              <button onclick="inspect('frcm-validate')" data-node="frcm-validate" class="node-btn">
+                <div class="node-title">1. Pre-Flight Validation (Windows PC)</div>
+                <div class="node-sub">Checks <span class="mono">.pkg</span>, <span class="mono">.sig</span>, <span class="mono">config.json</span>, no plaintext/PEM, Device ID &amp; Version (&gt; current unless <span class="mono">_f.zip</span>).</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('frcm-upload')" data-node="frcm-upload" class="node-btn">
+                <div class="node-title">2. 128 KB Chunk Upload + SHA-256</div>
+                <div class="node-sub"><span class="mono">Begin / Chunk / Complete</span> via WS/WSS &rarr; <span class="mono">/dev/shm/frmc_ota/</span> + <span class="mono">trigger.json</span>.</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('frcm-poll')" data-node="frcm-poll" class="node-btn">
+                <div class="node-title">3. Poll Status &amp; Silent Reconnect</div>
+                <div class="node-sub">Polls <span class="mono">GetFrmcUpdateStatus</span> every 1.5s; auto-reconnects silently while <span class="mono">frmc.service</span> restarts.</div>
+              </button>
+            </div>
+
+            <!-- USB -->
+            <div class="card stack">
+              <div class="card-head">
+                <div>
+                  <div class="mono" style="font-size:12px; font-weight:700; color:var(--usb)">Path B &bull; Offline USB</div>
+                  <h2>Authorized USB Pendrive</h2>
+                </div>
+                <span class="pill">/usb/&lt;dev&gt;</span>
+              </div>
+
+              <button onclick="inspect('usb-udev')" data-node="usb-udev" class="node-btn">
+                <div class="node-title">1. udev Automount</div>
+                <div class="node-sub"><span class="mono">99-frmc-usb.rules</span> runs <span class="mono">frmc-usb-mount.sh</span> &rarr; mounts <span class="mono">/usb/sda1</span> owned by <span class="mono">admin:admin</span>.</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('usb-gates')" data-node="usb-gates" class="node-btn">
+                <div class="node-title">2. Device ID, Loop &amp; Serial Check</div>
+                <div class="node-sub">Matches <span class="mono">ABCD123.zip</span>/<span class="mono">_f.zip</span>, checks terminal status to prevent reboot loops, verifies <span class="mono">lsblk</span> serial in <span class="mono">appsettings.json</span>.</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('usb-logs')" data-node="usb-logs" class="node-btn">
+                <div class="node-title">3. Write USB Reports</div>
+                <div class="node-sub">Writes <span class="mono">update_status.txt</span> (0%&rarr;100% logs) &amp; <span class="mono">Cyber security.txt</span> back to USB.</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('engine-core')" data-node="engine-core" class="node-btn card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3>Converged UpdateAgent Execution (PerformUpdateAsync &mdash; 0% to 100%)</h3>
+              <span class="pill">2s Poll Loop</span>
+            </div>
+            <div class="col-6">
+              <div class="step-chip">5% Copy to <span class="mono">/dev/shm</span></div>
+              <div class="step-chip">10% Version Check</div>
+              <div class="step-chip">12% RSA + CPU AES</div>
+              <div class="step-chip">15-20% Stop &amp; Backup</div>
+              <div class="step-chip">45-90% Deploy &amp; Start</div>
+              <div class="step-chip">95-100% 15s BIT / Rollback</div>
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 2: PKG -->
+        <section id="panel-pkg" class="card stack hidden">
+          <h2>Step-by-Step Packaging on Factory PC (package_usb_update.ps1)</h2>
+
+          <button onclick="inspect('pkg-step1')" data-node="pkg-step1" class="node-btn">
+            <div class="node-title">[1/4] Sign Host Binary with Private Key (RSA-2048 SHA-256)</div>
+            <div class="node-sub mono">openssl dgst -sha256 -sign frmc_private.pem -out FireRakshak.FRMC.Host.sig FireRakshak.FRMC.Host</div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('pkg-step2')" data-node="pkg-step2" class="node-btn">
+            <div class="node-title">[2/4] Encrypt Host Binary for Transport (.pkg)</div>
+            <div class="node-sub mono">openssl enc -aes-256-cbc -salt -pbkdf2 -in FireRakshak.FRMC.Host -out FireRakshak.FRMC.Host.pkg</div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('pkg-step3')" data-node="pkg-step3" class="node-btn">
+            <div class="node-title">[3/4] Stage Allowed Runtime Assets &amp; Config/Scripts</div>
+            <div class="node-sub">
+              Includes <span class="mono">.dll/.so/config.json</span>. Includes <span class="mono">Config/</span> &amp; <span class="mono">Scripts/*.sh</span> (stripped to Unix LF) ONLY with <span class="mono">-IncludeConfigs</span>. Never packs plaintext binary, <span class="mono">.pdb</span>, <span class="mono">license.*</span>, <span class="mono">localhost.pfx</span>, or <span class="mono">frmc_private.pem</span>.
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('pkg-step4')" data-node="pkg-step4" class="node-btn">
+            <div class="node-title">[4/4] Compress to Standard or Force .zip</div>
+            <div class="node-sub">
+              Default: <span class="mono">ABCD123.zip</span> (enforces <span class="mono">SoftwareVersion &gt; installed</span>) &bull; With <span class="mono">-Force</span>: <span class="mono">ABCD123_f.zip</span> (skips version check).
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 3: FRCM OTA -->
+        <section id="panel-frcm" class="card stack hidden">
+          <h2>FRCM Desktop App OTA Flow (Manufacturer &rarr; Port 6164 &rarr; /dev/shm/frmc_ota)</h2>
+
+          <button onclick="inspect('frcm-validate')" data-node="frcm-validate" class="node-btn">
+            <div class="node-title">1. RefreshBoardUpdateInfoAsync &amp; Pre-Flight Checks (FormUpdateFrmc.cs)</div>
+            <div class="node-sub">
+              Queries <span class="mono">GetFrmcUpdateStatus</span> for <span class="mono">ExpectedDeviceId</span> and live <span class="mono">SoftwareVersion</span> (read from <span class="mono">/opt/frmc/config.json</span> or <span class="mono">/data/frmc/config.json</span>). Rejects missing <span class="mono">.pkg/.sig/config.json</span>, forbidden files, Device ID mismatch, or older/equal version on Standard <span class="mono">.zip</span>.
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('frcm-upload')" data-node="frcm-upload" class="node-btn">
+            <div class="node-title">2. Authenticated Chunked Transfer (FrmcUpdateHandler.cs on FRMC Host)</div>
+            <div class="node-sub">
+              <span class="mono">BeginFrmcUpdateUpload</span> (Manufacturer role only; confirms <span class="mono">update_agent.service</span> active; max 200 MB) &rarr; <span class="mono">UploadFrmcUpdateChunk</span> (128 KB chunks; 5%&rarr;60%) &rarr; <span class="mono">CompleteFrmcUpdateUpload</span> (verifies exact byte count + SHA-256, writes <span class="mono">/dev/shm/frmc_ota/trigger.json</span>).
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('frcm-trigger')" data-node="frcm-trigger" class="node-btn">
+            <div class="node-title">3. Hand-off to UpdateAgent (CheckForOtaUpdatesAsync)</div>
+            <div class="node-sub">
+              UpdateAgent polls <span class="mono">trigger.json</span> every 2s, deletes trigger immediately, checks <span class="mono">&lt;DeviceId&gt;.zip</span> / <span class="mono">_f.zip</span> again, writes <span class="mono">/dev/shm/frmc_ota/status.json</span> at each milestone, and cleans up the staged zip in <span class="mono">finally</span>.
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('frcm-poll')" data-node="frcm-poll" class="node-btn">
+            <div class="node-title">4. Silent Reconnect &amp; Completion Polling (Form1.cs + MonitorUpdateProgressAsync)</div>
+            <div class="node-sub">
+              While UpdateAgent restarts <span class="mono">frmc.service</span>, <span class="mono">_isOtaRestartExpected = true</span> suppresses the disconnection popup and runs <span class="mono">ReconnectSilentlyAfterOtaAsync()</span>. Polling resumes until <span class="mono">Completed</span> (Update Successful) or <span class="mono">Failed</span>.
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 4: USB -->
+        <section id="panel-usb" class="card stack hidden">
+          <h2>Offline USB Pendrive Flow (udev &rarr; Serial Check &rarr; Install &rarr; Logs on USB)</h2>
+
+          <button onclick="inspect('usb-udev')" data-node="usb-udev" class="node-btn">
+            <div class="node-title">1. Hardware Plug-In &rarr; udev Auto-Mount</div>
+            <div class="node-sub">
+              <span class="mono">/etc/udev/rules.d/99-frmc-usb.rules</span> triggers <span class="mono">/usr/local/bin/frmc-usb-mount.sh add %k</span> using <span class="mono">systemd-mount</span> to <span class="mono">/usb/&lt;dev&gt;</span> (<span class="mono">uid=1000, gid=1000</span> for FAT/exFAT/NTFS).
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('usb-gates')" data-node="usb-gates" class="node-btn">
+            <div class="node-title">2. UpdateAgent Scan, Anti-Loop &amp; USB Serial Whitelist</div>
+            <div class="node-sub">
+              <span class="mono">CheckForUpdatesAsync()</span> scans <span class="mono">/usb/*</span> every 2s, matches <span class="mono">&lt;DeviceId&gt;_f.zip</span> (priority) or <span class="mono">&lt;DeviceId&gt;.zip</span>, checks existing <span class="mono">update_status.txt</span> to avoid reboot loops, reads parent disk serial via <span class="mono">findmnt</span> + <span class="mono">lsblk -no SERIAL -d</span>, and verifies it against <span class="mono">AuthorizedUsbSerialIds</span>.
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('usb-logs')" data-node="usb-logs" class="node-btn">
+            <div class="node-title">3. Status &amp; Security Log Output Written to USB Root</div>
+            <div class="node-sub">
+              <span class="mono">DumpLogsAsync()</span> writes <span class="mono">update_status.txt</span> (JSON summary + timestamped progress) and <span class="mono">Cyber security.txt</span> (capped at 50 entries FIFO; full session logs withheld if USB serial was unauthorized). Marks drive in <span class="mono">_processedDrives</span> until unplugged.
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 5: ENGINE -->
+        <section id="panel-engine" class="card stack hidden">
+          <h2>Shared UpdateAgent.PerformUpdateAsync() Engine (Both USB &amp; FRCM OTA)</h2>
+
+          <button onclick="inspect('eng-ram-verify')" data-node="eng-ram-verify" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Phase 1 (0%&ndash;12%): RAM Staging, Version Check &amp; Crypto Verify (Service STILL Running)</span>
+              <span class="subtitle mono">/dev/shm/frmc_update</span>
+            </div>
+            <div class="node-sub">
+              Copies <span class="mono">.zip</span> to RAM, checks <span class="mono">IsNewerVersion</span> (unless Force), extracts filtered entries, decrypts <span class="mono">.pkg</span> in RAM, verifies RSA-2048 <span class="mono">.sig</span> against <span class="mono">/etc/frmc/keys/frmc_pubkey.pem</span>, re-encrypts to hardware <span class="mono">.enc</span> bound to <span class="mono">SHA256(CPU_Serial + Salt)</span>, deletes plaintext RAM binary. <strong>If verification fails here, FRMC never even stops!</strong>
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('eng-backup-deploy')" data-node="eng-backup-deploy" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Phase 2 (15%&ndash;85%): Stop Service, Backup, Clean, Deploy &amp; Permissions</span>
+              <span class="subtitle mono">V1 /opt/* | V2/V3 /data/*</span>
+            </div>
+            <div class="node-sub">
+              Stops <span class="mono">frmc.service</span> &rarr; removes old backup &rarr; copies full install dir to <span class="mono">backup/&lt;timestamp&gt;</span> &rarr; cleans runtime DLLs while preserving <span class="mono">license.*</span>, <span class="mono">localhost.pfx</span>, <span class="mono">appsettings.json</span>, <span class="mono">Config/</span>, <span class="mono">Scripts/</span>, logs &rarr; copies staged files (merges <span class="mono">Dts/RS232</span> if <span class="mono">appsettings.json</span> supplied) &rarr; normalizes <span class="mono">Scripts/*.sh</span> to LF + <span class="mono">chmod +x</span>.
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('eng-bit-rollback')" data-node="eng-bit-rollback" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Phase 3 (90%&ndash;100%): Start Service, 15s Built-In Test (BIT) &amp; Auto-Rollback</span>
+              <span class="subtitle mono">RunBuiltInTestsAsync</span>
+            </div>
+            <div class="node-sub">
+              Starts <span class="mono">frmc.service</span> (decrypts new <span class="mono">.enc</span> into <span class="mono">/dev/shm/</span>) &rarr; waits <strong>15 seconds</strong> &rarr; checks <span class="mono">systemctl is-active frmc.service == active</span>.
+              If active: logs <strong>Update Successful (100%)</strong>. If inactive or exception thrown: triggers <strong>RollbackAsync</strong>, deletes failed install dir, restores <span class="mono">cp -ra backup/.</span>, re-applies permissions, restarts old <span class="mono">frmc.service</span>, and re-verifies 15s BIT.
+            </div>
+          </button>
+        </section>
+
+      </main>
+
+      <!-- Step Inspector -->
+      <aside class="card">
+        <div class="inspector-head">
+          <span class="insp-label">Step Inspector</span>
+          <span id="insp-badge" class="pill" style="color:var(--primary)">Details</span>
+        </div>
+        <h3 id="insp-title" style="margin-bottom:8px;">Select any flowchart block</h3>
+        <p id="insp-desc" class="subtitle" style="line-height:1.5;">
+          Click any step across the 5 tabs to inspect exact source files, crypto parameters, safety gates, and error/rollback paths.
+        </p>
+        <div id="insp-list-wrap" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="font-size:12px; font-weight:700;">Exact Code &amp; Security Mechanics</div>
+          <ul id="insp-list" class="insp-list mono"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Quick Differences -->
+    <section class="card">
+      <h3 style="margin-bottom:10px;">FRCM OTA vs Offline USB &mdash; Key Internal Differences</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>FRCM Desktop App OTA</th>
+              <th>Offline USB Pendrive</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Authentication</strong></td>
+              <td class="mono">UserRole.Manufacturer on Port 6164 WS/WSS</td>
+              <td class="mono">Physical USB Serial in AuthorizedUsbSerialIds</td>
+            </tr>
+            <tr>
+              <td><strong>Transport &amp; Staging</strong></td>
+              <td class="mono">128 KB chunks + SHA-256 -&gt; /dev/shm/frmc_ota/trigger.json</td>
+              <td class="mono">udev /usb/&lt;dev&gt; -&gt; copied to /dev/shm/frmc_update/</td>
+            </tr>
+            <tr>
+              <td><strong>Pre-Flight Check</strong></td>
+              <td class="mono">Pre-validates on PC BEFORE uploading (.pkg, .sig, config.json, DeviceId, Version)</td>
+              <td class="mono">Checked on Pi after USB plug-in (plus anti-loop status file check)</td>
+            </tr>
+            <tr>
+              <td><strong>Feedback Channel</strong></td>
+              <td class="mono">/dev/shm/frmc_ota/status.json -&gt; GetFrmcUpdateStatus (1.5s poll)</td>
+              <td class="mono">update_status.txt + Cyber security.txt written to USB</td>
+            </tr>
+            <tr>
+              <td><strong>Crypto, Backup &amp; BIT</strong></td>
+              <td class="mono" colspan="2">Identical: PerformUpdateAsync() -&gt; RSA-2048 verify -&gt; CPU-serial AES-256 -&gt; backup -&gt; deploy -&gt; 15s BIT -&gt; auto-rollback on failure</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DETAILS = {
+      'pkg-build': {
+        badge: 'Packaging',
+        title: 'package_usb_update.ps1 (Factory Build PC)',
+        desc: 'Produces a portable transport-encrypted .zip signed with RSA-2048 so neither Field Operators nor the Pi ever hold frmc_private.pem.',
+        items: [
+          'Requires FRMC_CODE\\FireRakshak.FRMC.Host, config.json, frmc_private.pem',
+          'RSA-2048 SHA-256 signature -> FireRakshak.FRMC.Host.sig',
+          'AES-256-CBC PBKDF2 transport encryption -> FireRakshak.FRMC.Host.pkg',
+          '-IncludeConfigs includes Config/ & Scripts/ (strips CRLF -> LF)'
+        ]
+      },
+      'pkg-step1': {
+        badge: 'Stage [1/4]',
+        title: 'RSA-2048 Binary Signing',
+        desc: 'Creates a detached SHA-256 RSA signature of the unencrypted linux-arm64 Host binary before transport encryption.',
+        items: [
+          'Input: FRMC_CODE\\FireRakshak.FRMC.Host',
+          'Key: frmc_private.pem (stays on Build PC only)',
+          'Output: FireRakshak.FRMC.Host.sig (verified on Pi via frmc_pubkey.pem)'
+        ]
+      },
+      'pkg-step2': {
+        badge: 'Stage [2/4]',
+        title: 'Transport Encryption (.pkg)',
+        desc: 'Encrypts the Host binary using OpenSSL AES-256-CBC with random salt and PBKDF2 so no plaintext binary ships in the .zip.',
+        items: [
+          'Entropy > 7.0 bits/byte (Salted__ header)',
+          'Transport key: PackageTransportKey in appsettings.json',
+          'Re-encrypted to CPU-serial AES key on target Pi inside UpdateAgent'
+        ]
+      },
+      'pkg-step3': {
+        badge: 'Stage [3/4]',
+        title: 'Asset Filtering & Line-Ending Safety',
+        desc: 'Protects device-specific files and prevents Windows scripts from breaking Linux execution.',
+        items: [
+          'Always excludes: plaintext Host binary, *.pdb, createdump, license.*, localhost.pfx, Logs/',
+          'appsettings.json skipped unless -IncludeAppSettings is passed',
+          'Config/ & Scripts/ skipped unless -IncludeConfigs is passed',
+          'Scripts/*.sh automatically normalized from CRLF to LF'
+        ]
+      },
+      'pkg-step4': {
+        badge: 'Stage [4/4]',
+        title: 'Standard vs Force Archive Naming',
+        desc: 'Filename tells both FRCM Desktop App and UpdateAgent whether to enforce SoftwareVersion checks.',
+        items: [
+          '<DeviceId>.zip (e.g. ABCD123.zip): Standard update (newVersion > current)',
+          '<DeviceId>_f.zip (e.g. ABCD123_f.zip): Force update (skips version check)'
+        ]
+      },
+      'frcm-validate': {
+        badge: 'FRCM Pre-Flight',
+        title: 'FormUpdateFrmc.cs Validation (PC Side)',
+        desc: 'Stops invalid or mismatched packages locally before wasting network bandwidth.',
+        items: [
+          'Fetches ExpectedDeviceId + CurrentFrmcVersion via GetFrmcUpdateStatus',
+          'Reads config.json (/data/frmc/config.json or /opt/frmc/config.json)',
+          'Verifies zip has .pkg, .sig, config.json and NO plaintext Host/*.pem/license.*',
+          'Enforces <DeviceId>.zip version > current (skipped for <DeviceId>_f.zip)'
+        ]
+      },
+      'frcm-upload': {
+        badge: 'Port 6164 WS',
+        title: 'FrmcUpdateHandler.cs Chunked Upload',
+        desc: 'Streams the validated .zip over the existing authenticated Control WebSocket.',
+        items: [
+          'BeginFrmcUpdateUpload: Manufacturer role only, confirms update_agent.service active, <= 200 MB',
+          'UploadFrmcUpdateChunk: 128 KB chunks appended to /dev/shm/frmc_ota/<id>.zip.part',
+          'CompleteFrmcUpdateUpload: Verifies exact byte length + SHA-256 checksum',
+          'Writes /dev/shm/frmc_ota/trigger.json -> hands off to UpdateAgent'
+        ]
+      },
+      'frcm-trigger': {
+        badge: 'OTA Handoff',
+        title: 'CheckForOtaUpdatesAsync() Trigger Loop',
+        desc: 'UpdateAgent runs a 2-second loop checking both /dev/shm/frmc_ota/trigger.json and /usb/*.',
+        items: [
+          'Consumes & deletes trigger.json immediately to prevent double execution',
+          'Re-verifies <DeviceId>.zip or <DeviceId>_f.zip filename match',
+          'Writes progress to /dev/shm/frmc_ota/status.json for FRCM polling',
+          'Deletes staged .zip in finally block when finished or failed'
+        ]
+      },
+      'frcm-poll': {
+        badge: 'Auto-Reconnect',
+        title: 'Silent Reconnect During Service Restart',
+        desc: 'Handles the 10-20s window when frmc.service stops and restarts on the Pi.',
+        items: [
+          'Form1 sets _isOtaRestartExpected = true before CompleteFrmcUpdateUpload',
+          'ReconnectSilentlyAfterOtaAsync() reconnects without popping ConnectingPopup',
+          'MonitorUpdateProgressAsync polls GetFrmcUpdateStatus every 1.5s (150s timeout)'
+        ]
+      },
+      'usb-udev': {
+        badge: 'USB Automount',
+        title: 'udev + frmc-usb-mount.sh',
+        desc: 'Automatically mounts inserted USB partitions in headless production environments.',
+        items: [
+          'Rule: /etc/udev/rules.d/99-frmc-usb.rules (add/remove usb partition)',
+          'Script: /usr/local/bin/frmc-usb-mount.sh -> /usb/<devname>',
+          'vfat/exfat/ntfs mounted with uid=1000,gid=1000,umask=0002 (admin readable/writable)'
+        ]
+      },
+      'usb-gates': {
+        badge: 'USB Security',
+        title: 'CheckForUpdatesAsync() Security & Anti-Loop Gates',
+        desc: 'Prevents unauthorized pendrives and endless re-flashes across restarts.',
+        items: [
+          'Prioritizes <DeviceId>_f.zip over <DeviceId>.zip if both present',
+          'Checks update_status.txt on USB: skips if same frmc_version already hit terminal state',
+          'Reads USB hardware serial via findmnt -no SOURCE + lsblk -no SERIAL -d',
+          'Must match UpdateOptions:AuthorizedUsbSerialIds in appsettings.json'
+        ]
+      },
+      'usb-logs': {
+        badge: 'USB Output',
+        title: 'Audit & Status Files Written to USB',
+        desc: 'Provides offline proof of update result and security auditing.',
+        items: [
+          'update_status.txt: Status, progress %, frmc_version, session log lines',
+          'Cyber security.txt: Rolling 50-entry security event log',
+          'Unauthorized USBs get masked session logs ([ACCESS DENIED])',
+          'Drive added to _processedDrives in memory until physically removed'
+        ]
+      },
+      'engine-core': {
+        badge: 'UpdateAgent Core',
+        title: 'PerformUpdateAsync() (Shared by FRCM & USB)',
+        desc: 'Single atomic update engine guaranteeing identical cryptographic verification, backup, permissions, BIT, and rollback for both channels.',
+        items: [
+          'Works uniformly for V1 (/opt/frmc) and V2/V3 (/data/frmc)',
+          'Security audit logged to /var/log/frmc_security_audit.log (V1) or /data/var_log/security_audit.log (V2/V3)'
+        ]
+      },
+      'eng-ram-verify': {
+        badge: '0% - 12% RAM',
+        title: 'StageAndVerifyEncryptedPackageAsync()',
+        desc: 'All unpacking, transport decryption, RSA verification, and CPU-serial locking happen in /dev/shm BEFORE touching the running FRMC service.',
+        items: [
+          '1. Decrypts .pkg -> plaintext binary in /dev/shm/frmc_update/stage/',
+          '2. Verifies .sig using /etc/frmc/keys/frmc_pubkey.pem (RSA-2048 SHA-256)',
+          '3. Re-encrypts binary -> .enc with key SHA256("<CPU_Serial>_<Salt>")',
+          '4. Deletes plaintext binary immediately in finally'
+        ]
+      },
+      'eng-backup-deploy': {
+        badge: '15% - 85% Deploy',
+        title: 'Stop Service, Atomic Backup & Safe Deploy',
+        desc: 'Backs up the entire current FRMC folder before replacing binaries, while preserving license, TLS cert, and configs.',
+        items: [
+          'Stops frmc.service (sudo -n systemctl stop frmc.service)',
+          'Removes prior backups, runs cp -ra InstallPath -> BackupPath/<timestamp>',
+          'Preserves license.json, license.sig, localhost.pfx, appsettings.json, Config/, Scripts/, Logs/',
+          'Normalizes Scripts/*.sh to LF and runs chmod +x'
+        ]
+      },
+      'eng-bit-rollback': {
+        badge: '90% - 100% BIT',
+        title: '15-Second Built-In Test & Automatic Rollback',
+        desc: 'Ensures the newly deployed FRMC binary actually decrypts and runs cleanly on the board before declaring success.',
+        items: [
+          'Starts frmc.service (boots into /dev/shm/ via decrypt-and-verify.sh)',
+          'Waits 15s -> checks systemctl is-active frmc.service == active',
+          'On failure or any exception: RollbackAsync restores BackupPath/<timestamp>',
+          'Restores permissions, restarts previous frmc.service, and runs BIT again'
+        ]
+      }
+    };
+
+    const TABS = ['e2e', 'pkg', 'frcm', 'usb', 'engine'];
+
+    function switchTab(name) {
+      TABS.forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function inspect(id) {
+      document.querySelectorAll('.node-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.node === id);
+      });
+      const d = DETAILS[id];
+      if (!d) return;
+      document.getElementById('insp-badge').textContent = d.badge;
+      document.getElementById('insp-title').textContent = d.title;
+      document.getElementById('insp-desc').textContent = d.desc;
+      const list = document.getElementById('insp-list');
+      list.innerHTML = d.items.map(x => `<li>${x.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('');
+      document.getElementById('insp-list-wrap').classList.remove('hidden');
+    }
+
+    inspect('engine-core');
+  </script>
+</body>
+</html>

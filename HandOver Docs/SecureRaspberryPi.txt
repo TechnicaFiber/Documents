@@ -1,0 +1,31 @@
+The following steps can be done to secure production Raspberry Pi boards before handover.
+
+End-User Access Restrictions
+
+Disable SSH password login and end-user shell access.
+Disable local monitor/keyboard login (TTY).
+Prevent users from accessing, modifying, or deleting sensitive application files, encrypted binaries, licenses, and backups (/opt in V1 and /data in V2).
+
+Automated Firmware Updates
+
+Provide company-signed firmware update packages (e.g., ABCD123.zip / ABCD123_f.zip) through an authorized USB drive. (this is happening already)
+The update agent will verify the RSA signature, take a backup, install the update, and restart FRMC automatically.
+No shell or root access will be required for field updates.
+
+Application Service Restrictions
+
+Run frmc.service and update_agent.service under a separate restricted system account (frmc_svc).
+Disable interactive login and general sudo ALL shell access for this account.
+Grant minimal passwordless sudo strictly for the exact operations required: network configuration (setup_ip.sh), DTS discovery (discover_dts.sh), and frmc / update_agent service control.
+
+Company Owner Access
+
+Restrict SSH root access exclusively to the Company Owner.
+Use a dedicated passphrase-protected SSH private key (sinnov8_root_key).
+Keep the FRMC update-signing private key (frmc_private.pem) strictly controlled by the Company Owner.
+Securely back up both private keys (sinnov8_root_key, frmc_private.pem) and the SSH key passphrase in the company vault.
+
+Factory Provisioning
+
+Provide only the public SSH key (sinnov8_root_key.pub) to factory provisioning setups so boards lock automatically without exposing the root private SSH key (sinnov8_root_key).
+Note: If the Company Owner's private SSH key (sinnov8_root_key) and passphrase are lost, administrative root recovery will require reflashing the eMMC.

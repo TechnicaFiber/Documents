@@ -1,0 +1,67 @@
+[
+  {
+    "timestamp": "2026-11-19T10:51:14.0456745Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-11-19T10:51:14.0456745Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-11-19T11:04:18.1180769Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-11-19T11:04:18.1180769Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-11-19T11:04:58.5770593Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-11-19T11:04:18.1180769Z",
+    "clearedAt": "2026-11-19T11:04:58.5770593Z"
+  },
+  {
+    "timestamp": "2026-11-19T11:17:31.4842699Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-11-19T11:17:31.4842699Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-11-19T11:20:22.7073389Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-11-19T11:17:31.4842699Z",
+    "clearedAt": "2026-11-19T11:20:22.7073389Z"
+  }
+]
