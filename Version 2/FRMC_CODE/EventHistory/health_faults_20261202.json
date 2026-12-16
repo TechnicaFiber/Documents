@@ -1,0 +1,41 @@
+[
+  {
+    "timestamp": "2026-12-02T10:38:19.4106253Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication lost",
+    "details": "DTS is offline or unreachable.",
+    "firstDetectedAt": "2026-12-02T10:38:19.4106253Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-12-02T10:38:57.5894766Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication lost",
+    "details": "DTS is offline or unreachable.",
+    "firstDetectedAt": "2026-12-02T10:38:19.4106253Z",
+    "clearedAt": "2026-12-02T10:38:57.5894766Z"
+  },
+  {
+    "timestamp": "2026-12-02T10:50:05.9011995Z",
+    "faultId": 3,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication lost",
+    "details": "DTS is offline or unreachable.",
+    "firstDetectedAt": "2026-12-02T10:50:05.9011995Z",
+    "clearedAt": null
+  }
+]

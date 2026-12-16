@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FireRakshak Raspberry Pi Architecture &amp; Flowchart (V1 vs V2)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-inner: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --v1: #2563eb;
+      --v2: #059669;
+      --lu: #d97706;
+      --warn: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      background: var(--card-inner);
+    }
+    .badge.muted { color: var(--muted); font-weight: 500; }
+    h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; }
+    h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    p { margin: 0; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--card-inner);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    button { font-family: inherit; cursor: pointer; }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+    }
+    .tabs button {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px 8px 0 0;
+    }
+    .tabs button.active {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--primary);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns: 2fr 1fr; }
+    }
+    .col-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .col-2 { grid-template-columns: 1fr 1fr; } }
+    .col-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .col-3 { grid-template-columns: repeat(3, 1fr); } }
+    .col-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 720px) { .col-4 { grid-template-columns: repeat(4, 1fr); } }
+    .col-5 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 720px) { .col-5 { grid-template-columns: repeat(5, 1fr); } }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      font-size: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card-inner);
+      white-space: nowrap;
+    }
+    .node-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .node-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .node-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .node-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .node-sub { font-size: 12px; color: var(--muted); }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+
+    .arrow-v {
+      width: 2px;
+      height: 18px;
+      margin: 4px auto;
+      background: var(--border);
+      position: relative;
+    }
+    .arrow-v::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted);
+    }
+
+    .subbox {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 12px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .insp-list { margin: 8px 0 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+    .insp-list li { margin-bottom: 6px; }
+    .role-list { margin: 8px 0 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+    .role-list li { margin-bottom: 5px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .step-chip {
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-inner);
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card header">
+      <div>
+        <div class="badges">
+          <span class="badge">Raspberry Pi CM4 System Chart</span>
+          <span class="badge muted">Version 1 (eMMC) &amp; Version 2 (Full-SSD LUKS2)</span>
+        </div>
+        <h1>FireRakshak FRMC Architecture, Boot, Storage &amp; Update Flows</h1>
+        <p class="subtitle">Offline-ready interactive chart &mdash; click any block to inspect paths, encryption, systemd services, and network ports.</p>
+      </div>
+      <div class="controls">
+        <div class="seg">
+          <button onclick="setEditionFilter('both')" id="ed-both" class="active">Compare Both</button>
+          <button onclick="setEditionFilter('v1')" id="ed-v1">V1 Focus</button>
+          <button onclick="setEditionFilter('v2')" id="ed-v2">V2 Focus</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button onclick="switchTab('overview')" id="tab-overview" class="active">1. V1 vs V2 Architecture</button>
+      <button onclick="switchTab('boot')" id="tab-boot">2. Provisioning &amp; Boot to RAM</button>
+      <button onclick="switchTab('updates')" id="tab-updates">3. All 3 Update Flows (SSH / USB / FRCM)</button>
+      <button onclick="switchTab('roles')" id="tab-roles">4. Keys &amp; Handover Roles</button>
+    </nav>
+
+    <!-- Main Content + Node Inspector -->
+    <div class="main-grid">
+      <main class="stack">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="panel-overview" class="stack">
+          <div class="col-2">
+            <!-- V1 -->
+            <div id="card-v1" class="card stack">
+              <div class="card-head">
+                <div>
+                  <h2 style="color: var(--v1)">Version 1 &mdash; Old Carrier Board</h2>
+                  <p class="subtitle">16GB eMMC Only (No NVMe SSD, No SD)</p>
+                </div>
+                <span class="pill">eMMC</span>
+              </div>
+
+              <button onclick="inspect('v1-flash')" data-node="v1-flash" class="node-btn">
+                <div class="node-title">1. Flash &amp; Provision</div>
+                <div class="node-sub mono">OldCarrierBoard_16GBeMMc.img &rarr; provision_old_board.ps1</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('v1-storage')" data-node="v1-storage" class="node-btn">
+                <div class="node-title">2. eMMC Root Filesystem (/)</div>
+                <div class="node-sub mono">
+                  /opt/frmc/ (enc + sig + license + Config + Scripts)<br />
+                  /opt/update_agent/ (enc + sig + appsettings.json)<br />
+                  /opt/frmc_backup/ &amp; /var/log/frmc_security_audit.log
+                </div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('ram-exec')" data-node="ram-exec" class="node-btn">
+                <div class="node-title">3. Boot Decrypt &rarr; RAM Execution</div>
+                <div class="node-sub">
+                  RSA-2048 verify + CPU-serial AES-256 decrypt into <span class="mono">/dev/shm/</span> (never plaintext on disk)
+                </div>
+              </button>
+            </div>
+
+            <!-- V2 -->
+            <div id="card-v2" class="card stack">
+              <div class="card-head">
+                <div>
+                  <h2 style="color: var(--v2)">Version 2 &mdash; New Carrier Board</h2>
+                  <p class="subtitle">16GB eMMC Bootloader + 128GB M.2 NVMe SSD</p>
+                </div>
+                <span class="pill">LUKS2 + SSD</span>
+              </div>
+
+              <button onclick="inspect('v2-flash')" data-node="v2-flash" class="node-btn">
+                <div class="node-title">1. Flash eMMC &rarr; Migrate to SSD</div>
+                <div class="node-sub mono">NewCarrierBoard_16GBeMMc.img &rarr; allProvision_board.ps1</div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('v2-storage')" data-node="v2-storage" class="node-btn">
+                <div class="node-title">2. NVMe Partition Layout (/dev/nvme0n1)</div>
+                <div class="col-2" style="margin-top:6px;">
+                  <div class="subbox mono">
+                    <strong style="color: var(--lu)">p1: 32GB LUKS2 &rarr; /data</strong><br />
+                    <span style="color:var(--muted)">/data/frmc, /data/update_agent, /data/backup, /data/var_log</span>
+                  </div>
+                  <div class="subbox mono">
+                    <strong style="color: var(--v2)">p2: ~90GB OS &rarr; /</strong><br />
+                    <span style="color:var(--muted)">Linux rootfs (/opt/frmc removed)</span>
+                  </div>
+                </div>
+              </button>
+              <div class="arrow-v"></div>
+
+              <button onclick="inspect('v2-unlock')" data-node="v2-unlock" class="node-btn">
+                <div class="node-title">3. Boot LUKS2 Unlock &rarr; RAM Execution</div>
+                <div class="node-sub">
+                  <span class="mono">frmc-unlock-data.service</span> mounts <span class="mono">/data</span> &rarr; decrypts to <span class="mono">/dev/shm/</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Shared Network -->
+          <button onclick="inspect('network-ports')" data-node="network-ports" class="node-btn card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3>Shared Runtime, Dual-Ethernet &amp; Ports (Identical on V1 &amp; V2)</h3>
+              <span class="subtitle">Auto-detected by scripts &amp; services</span>
+            </div>
+            <div class="col-4">
+              <div class="subbox"><strong class="mono">Port 6164</strong><div class="subtitle">Control WS/WSS + FRCM OTA Upload</div></div>
+              <div class="subbox"><strong class="mono">Port 6165</strong><div class="subtitle">Live Temperature Stream</div></div>
+              <div class="subbox"><strong class="mono">Port 502</strong><div class="subtitle">Modbus TCP Output</div></div>
+              <div class="subbox"><strong class="mono">eth0 / eth1</strong><div class="subtitle">eth0 Shared DHCP (192.168.1.50); eth1 Manual</div></div>
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 2: BOOT TO RAM -->
+        <section id="panel-boot" class="card stack hidden">
+          <h2>Factory Flashing &rarr; Power-On Boot Sequence</h2>
+
+          <button onclick="inspect('boot-step1')" data-node="boot-step1" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Step 1: USB-C Image Flash (BOOT Switch = ON &rarr; OFF)</span>
+              <span class="subtitle mono">BoardlyApp + rpiboot.exe</span>
+            </div>
+            <div class="node-sub">
+              Select Version 1 (<span class="mono">OldCarrierBoard_16GBeMMc.img</span>) or Version 2 (<span class="mono">NewCarrierBoard_16GBeMMc.img</span>), flash eMMC, then switch BOOT OFF and boot over ETH0 (<span class="mono">192.168.1.50</span>).
+            </div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <div class="col-2">
+            <button onclick="inspect('v1-flash')" data-node="v1-flash" class="node-btn">
+              <div class="node-title" style="color: var(--v1)">Step 2A (V1): provision_old_board.ps1</div>
+              <div class="node-sub">Stays on eMMC (<span class="mono">/opt/frmc</span>, <span class="mono">/opt/update_agent</span>). Strips plaintext/PDBs, binds AES-256 + RSA-2048 to CPU serial.</div>
+            </button>
+            <button onclick="inspect('v2-flash')" data-node="v2-flash" class="node-btn">
+              <div class="node-title" style="color: var(--v2)">Step 2B (V2): allProvision_board.ps1</div>
+              <div class="node-sub">Must start from eMMC. Formats NVMe (<span class="mono">p1</span> 32GB LUKS2 <span class="mono">/data</span> + <span class="mono">p2</span> rootfs), updates <span class="mono">cmdline.txt</span>, removes <span class="mono">/opt/*</span>.</div>
+            </button>
+          </div>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('boot-step3')" data-node="boot-step3" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Step 3: Kernel &amp; Storage Mount at Power-On</span>
+              <span class="subtitle mono">V1: eMMC / | V2: nvme0n1p2 + LUKS2 p1</span>
+            </div>
+            <div class="node-sub">V1 mounts root directly on eMMC. V2 boots <span class="mono">/</span> from <span class="mono">/dev/nvme0n1p2</span> and <span class="mono">frmc-unlock-data.service</span> unlocks LUKS2 (<span class="mono">aes-xts-plain64</span>) to <span class="mono">/data</span>.</div>
+          </button>
+          <div class="arrow-v"></div>
+
+          <button onclick="inspect('ram-exec')" data-node="ram-exec" class="node-btn">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="node-title">Step 4: Signature Check &amp; RAM-Only Decryption</span>
+              <span class="subtitle mono">/etc/frmc/keys/frmc_pubkey.pem</span>
+            </div>
+            <div class="col-2" style="margin-top:8px;">
+              <div class="subbox"><strong>frmc.service</strong><div class="subtitle">Verifies <span class="mono">.sig</span> &amp; CPU serial &rarr; decrypts Host into <span class="mono">/dev/shm/</span></div></div>
+              <div class="subbox"><strong>update_agent.service</strong><div class="subtitle"><span class="mono">decrypt-and-verify-agent.sh</span> &rarr; <span class="mono">/dev/shm/update_agent/</span></div></div>
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 3: ALL 3 UPDATE FLOWS -->
+        <section id="panel-updates" class="stack hidden">
+          <div class="col-3">
+            <!-- A -->
+            <div class="card stack">
+              <div class="card-head">
+                <div>
+                  <div class="mono" style="font-size:12px; color:var(--lu)">Method A &bull; Factory Only</div>
+                  <h3>Ethernet / SSH Script</h3>
+                </div>
+              </div>
+              <button onclick="inspect('upd-ssh')" data-node="upd-ssh" class="node-btn">
+                <div class="node-title">update_frmc.ps1</div>
+                <div class="node-sub">Requires Build PC (<span class="mono">FRMC_CODE\</span> + <span class="mono">frmc_private.pem</span> + SSH)</div>
+              </button>
+              <div class="arrow-v"></div>
+              <div class="subbox">Auto-detects V1 (<span class="mono">/opt/frmc/</span>) or V2 (<span class="mono">/data/frmc/</span>), signs &amp; encrypts binary, preserves <span class="mono">license.*</span> + <span class="mono">localhost.pfx</span>, restarts <span class="mono">frmc.service</span>.</div>
+            </div>
+
+            <!-- B -->
+            <div class="card stack">
+              <div class="card-head">
+                <div>
+                  <div class="mono" style="font-size:12px; color:var(--v2)">Method B &bull; Offline Field</div>
+                  <h3>Authorized USB Pendrive</h3>
+                </div>
+              </div>
+              <button onclick="inspect('upd-usb')" data-node="upd-usb" class="node-btn">
+                <div class="node-title">Plug Pendrive &rarr; udev</div>
+                <div class="node-sub"><span class="mono">99-frmc-usb.rules</span> + <span class="mono">frmc-usb-mount.sh</span> mounts <span class="mono">/usb/&lt;dev&gt;</span></div>
+              </button>
+              <div class="arrow-v"></div>
+              <div class="subbox">
+                1. Verifies USB serial in <span class="mono">appsettings.json</span><br />
+                2. Matches <span class="mono">&lt;DeviceId&gt;.zip</span> or <span class="mono">_f.zip</span><br />
+                3. Writes <span class="mono">update_status.txt</span> + <span class="mono">Cyber security.txt</span> to USB
+              </div>
+            </div>
+
+            <!-- C -->
+            <div class="card stack">
+              <div class="card-head">
+                <div>
+                  <div class="mono" style="font-size:12px; color:var(--v1)">Method C &bull; Ethernet OTA</div>
+                  <h3>FRCM Desktop App (.zip)</h3>
+                </div>
+              </div>
+              <button onclick="inspect('upd-frcm')" data-node="upd-frcm" class="node-btn">
+                <div class="node-title">Only Encrypted .zip Needed</div>
+                <div class="node-sub">Manufacturer clicks <em>Update FRMC</em> &rarr; selects <span class="mono">ABCD123.zip</span> / <span class="mono">_f.zip</span></div>
+              </button>
+              <div class="arrow-v"></div>
+              <div class="subbox">
+                1. Validates <span class="mono">.pkg</span>, <span class="mono">.sig</span>, <span class="mono">config.json</span>, Device ID &amp; Version<br />
+                2. Uploads chunks via Port <span class="mono">6164</span> &rarr; <span class="mono">/dev/shm/frmc_ota/</span><br />
+                3. Writes <span class="mono">trigger.json</span> &rarr; silent auto-reconnect
+              </div>
+            </div>
+          </div>
+
+          <button onclick="inspect('upd-engine')" data-node="upd-engine" class="node-btn card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3>Common UpdateAgent Verification &amp; Atomic Install Pipeline (USB &amp; FRCM OTA)</h3>
+              <span class="subtitle mono">No Private Key on Pi</span>
+            </div>
+            <div class="col-5">
+              <div class="step-chip">Verify RSA-2048 <span class="mono">.sig</span></div>
+              <div class="step-chip">Decrypt <span class="mono">.pkg</span> in RAM</div>
+              <div class="step-chip">Lock <span class="mono">.enc</span> to CPU Serial</div>
+              <div class="step-chip">Backup (<span class="mono">/opt/frmc_backup</span> or <span class="mono">/data/backup</span>)</div>
+              <div class="step-chip">LF + <span class="mono">+x</span> Scripts &amp; Restart Service</div>
+            </div>
+          </button>
+        </section>
+
+        <!-- TAB 4: HANDOVER ROLES -->
+        <section id="panel-roles" class="col-2 hidden">
+          <button onclick="inspect('role-factory')" data-node="role-factory" class="node-btn card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <h3 style="color:var(--lu)">Factory / Build PC Only</h3>
+              <span class="pill">Private Key Holder</span>
+            </div>
+            <ul class="role-list">
+              <li>Holds <span class="mono">frmc_private.pem</span> (Master RSA signing key)</li>
+              <li>Holds <span class="mono">FRMC_CODE\</span> &amp; <span class="mono">UPDATE_AGENT_CODE\</span></li>
+              <li>Runs <span class="mono">provision_*.ps1</span>, <span class="mono">allProvision_board.ps1</span>, <span class="mono">package_usb_update.ps1</span></li>
+            </ul>
+          </button>
+
+          <button onclick="inspect('role-operator')" data-node="role-operator" class="node-btn card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <h3 style="color:var(--v1)">Customer / Field Operator PC</h3>
+              <span class="pill">Zero Secrets</span>
+            </div>
+            <ul class="role-list">
+              <li>Runs FRCM Desktop App (Manufacturer login for updates)</li>
+              <li>Receives ONLY <span class="mono">ABCD123.zip</span> / <span class="mono">ABCD123_f.zip</span> on CD or pendrive</li>
+              <li>Never gets <span class="mono">FRMC_CODE\</span>, <span class="mono">.ps1</span> scripts, or <span class="mono">frmc_private.pem</span></li>
+            </ul>
+          </button>
+
+          <button onclick="inspect('role-qa')" data-node="role-qa" class="node-btn card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <h3 style="color:var(--v2)">QA Tester PC</h3>
+              <span class="pill">Public Key Only</span>
+            </div>
+            <ul class="role-list">
+              <li>Receives <span class="mono">frmc_pubkey.pem</span> + <span class="mono">test_pi_security.ps1</span> + <span class="mono">test_usb_entropy.ps1</span></li>
+              <li>Verifies &gt; 7.0 entropy, LUKS2, <span class="mono">/opt/*</span> cleanup (V2), RAM decrypt &amp; wrong-key rejection</li>
+            </ul>
+          </button>
+
+          <button onclick="inspect('role-pi')" data-node="role-pi" class="node-btn card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <h3 style="color:var(--primary)">Raspberry Pi CM4 Device</h3>
+              <span class="pill">Target Hardware</span>
+            </div>
+            <ul class="role-list">
+              <li>Stores <span class="mono">/etc/frmc/keys/frmc_pubkey.pem</span> only</li>
+              <li>App <span class="mono">.enc</span> binaries bound to hardware CPU serial</li>
+              <li>Audit trails in <span class="mono">/var/log/frmc_security_audit.log</span> (V1) or <span class="mono">/data/var_log/security_audit.log</span> (V2)</li>
+            </ul>
+          </button>
+        </section>
+
+      </main>
+
+      <!-- Node Inspector -->
+      <aside class="card">
+        <div class="inspector-head">
+          <span class="insp-label">Node Inspector</span>
+          <span id="insp-badge" class="pill" style="color:var(--primary)">V1 &amp; V2</span>
+        </div>
+        <h3 id="insp-title" style="margin-bottom:8px;">Select any block to inspect details</h3>
+        <p id="insp-desc" class="subtitle" style="line-height:1.5;">
+          Click any box in the architecture chart, boot timeline, update pipeline, or handover role grid to see exact file paths, systemd units, commands, and security boundaries.
+        </p>
+        <div id="insp-list-wrap" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="font-size:12px; font-weight:700;">Key Paths &amp; Behavior</div>
+          <ul id="insp-list" class="insp-list mono"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Comparison Table -->
+    <section class="card">
+      <h3 style="margin-bottom:10px;">Version 1 vs Version 2 Quick Reference</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Version 1 (eMMC Only)</th>
+              <th>Version 2 (Full-SSD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Storage</strong></td>
+              <td class="mono">16GB eMMC only</td>
+              <td class="mono">16GB eMMC boot + 128GB NVMe SSD</td>
+            </tr>
+            <tr>
+              <td><strong>BoardlyApp Image</strong></td>
+              <td class="mono">OldCarrierBoard_16GBeMMc.img</td>
+              <td class="mono">NewCarrierBoard_16GBeMMc.img</td>
+            </tr>
+            <tr>
+              <td><strong>Provision Script</strong></td>
+              <td class="mono">provision_old_board.ps1</td>
+              <td class="mono">allProvision_board.ps1</td>
+            </tr>
+            <tr>
+              <td><strong>Encrypted App Folder</strong></td>
+              <td class="mono">/opt/frmc/ &amp; /opt/update_agent/</td>
+              <td class="mono">/data/frmc/ &amp; /data/update_agent/ (LUKS2)</td>
+            </tr>
+            <tr>
+              <td><strong>Backup &amp; Audit Log</strong></td>
+              <td class="mono">/opt/frmc_backup/ &amp; /var/log/frmc_security_audit.log</td>
+              <td class="mono">/data/backup/ &amp; /data/var_log/security_audit.log</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DETAILS = {
+      'v1-flash': {
+        badge: 'Version 1',
+        title: 'V1 Flash & Provisioning (eMMC Only)',
+        desc: 'Flashes OldCarrierBoard_16GBeMMc.img via BoardlyApp with BOOT switch ON, then runs provision_old_board.ps1 over Ethernet.',
+        items: [
+          'Target storage: /opt/frmc and /opt/update_agent on eMMC',
+          'Removes plaintext binaries, *.pdb, and createdump',
+          'Encrypts Host & UpdateAgent locked to Raspberry Pi CPU serial',
+          'Installs frmc-usb-mount.sh, 99-frmc-usb.rules, Polkit & sudoers'
+        ]
+      },
+      'v1-storage': {
+        badge: 'Version 1',
+        title: 'V1 On-Board eMMC Layout',
+        desc: 'All OS files, encrypted binaries, configs, backups, and logs live directly on the 16GB eMMC root filesystem.',
+        items: [
+          '/opt/frmc/FireRakshak.FRMC.Host.enc + .sig + license.* + config.json',
+          '/opt/update_agent/FireRakshak.FRMC.UpdateAgent.enc + .sig + appsettings.json',
+          '/opt/frmc_backup/<timestamp> (auto-backup before USB/OTA update)',
+          '/var/log/frmc_security_audit.log (security & update events)'
+        ]
+      },
+      'v2-flash': {
+        badge: 'Version 2',
+        title: 'V2 Flash & Full-SSD Provisioning',
+        desc: 'Flashes NewCarrierBoard_16GBeMMc.img to eMMC, boots once from eMMC, and runs allProvision_board.ps1 (refuses if already booted from NVMe).',
+        items: [
+          'Creates /dev/nvme0n1p1 (32GB LUKS2 AES-XTS 512-bit -> /data)',
+          'Creates /dev/nvme0n1p2 (~90GB rootfs /) & clones OS from eMMC',
+          'Updates cmdline.txt & fstab to boot rootfs from /dev/nvme0n1p2',
+          'Deletes unencrypted /opt/frmc and /opt/update_agent'
+        ]
+      },
+      'v2-storage': {
+        badge: 'Version 2',
+        title: 'V2 NVMe SSD & LUKS2 Layout',
+        desc: 'Root OS runs on /dev/nvme0n1p2 while all encrypted FRMC binaries, licenses, USB configs, backups, and audit logs reside inside LUKS2-encrypted /data.',
+        items: [
+          '/data/frmc/FireRakshak.FRMC.Host.enc + .sig + license.* + config.json',
+          '/data/update_agent/FireRakshak.FRMC.UpdateAgent.enc + .sig',
+          '/data/backup/<timestamp> (inside LUKS2 volume)',
+          '/data/var_log/security_audit.log'
+        ]
+      },
+      'v2-unlock': {
+        badge: 'Version 2',
+        title: 'V2 Boot-Time LUKS2 Unlock -> RAM',
+        desc: 'Before FRMC or UpdateAgent starts, frmc-unlock-data.service opens the LUKS2 partition (/dev/nvme0n1p1, aes-xts-plain64) and mounts /data.',
+        items: [
+          '1. Bootloader on eMMC passes root=/dev/nvme0n1p2',
+          '2. frmc-unlock-data.service unlocks LUKS2 -> /data',
+          '3. frmc.service & update_agent.service decrypt to /dev/shm/'
+        ]
+      },
+      'ram-exec': {
+        badge: 'V1 & V2',
+        title: 'RAM-Only Execution (/dev/shm)',
+        desc: 'Plaintext executables never sit permanently on disk during normal operation; they are verified and decrypted into tmpfs RAM on every boot.',
+        items: [
+          'RSA-2048 signature check against /etc/frmc/keys/frmc_pubkey.pem',
+          'AES-256 hardware decryption bound to Pi CPU serial',
+          'FRMC runs from /dev/shm/',
+          'UpdateAgent runs from /dev/shm/update_agent/ via decrypt-and-verify-agent.sh'
+        ]
+      },
+      'network-ports': {
+        badge: 'V1 & V2',
+        title: 'Network Interfaces & Service Ports',
+        desc: 'Dual Ethernet separates the PC/Operator interface from field sensors while exposing control, live data, Modbus, and SSH.',
+        items: [
+          'eth0: Default 192.168.1.50; DHCP server 192.168.1.100-200; setup_ip.sh keeps NM shared mode',
+          'eth1: Manual IP for field/DTS side',
+          '6164: Control WS/WSS + FRCM OTA firmware upload',
+          '6165: Live Temperature Data Stream | 502: Modbus TCP | 22: SSH'
+        ]
+      },
+      'boot-step1': {
+        badge: 'Factory Setup',
+        title: 'USB-C eMMC Flashing Step',
+        desc: 'First-time Windows PCs install rpiboot USB drivers so the CM4 exposes its eMMC as USB mass storage when BOOT is switched ON.',
+        items: [
+          'Switch BOOT = ON -> connect USB-C -> run BoardlyApp',
+          'Select V1 or V2 in Board Version dropdown',
+          'Wait for Flash Complete -> Power OFF -> switch BOOT = OFF',
+          'Connect ETH0 to PC -> Power ON -> ~20s to 192.168.1.50'
+        ]
+      },
+      'boot-step3': {
+        badge: 'Boot Flow',
+        title: 'OS Mount Path (V1 vs V2)',
+        desc: 'Identical application layer sits on top of two different root storage topologies depending on board version.',
+        items: [
+          'Version 1: Bootloader + / + /opt/frmc all on 16GB eMMC',
+          'Version 2: eMMC bootloader -> / on nvme0n1p2 -> LUKS2 nvme0n1p1 -> /data'
+        ]
+      },
+      'upd-ssh': {
+        badge: 'Method A (SSH)',
+        title: 'update_frmc.ps1 (Factory Ethernet Update)',
+        desc: 'Direct SSH deployment script for development/factory use when FRMC_CODE\\ and frmc_private.pem are on the PC.',
+        items: [
+          'Auto-detects /opt/frmc/ (V1) or /data/frmc/ (V2)',
+          'Preserves license.*, localhost.pfx, existing configs & logs',
+          'Ensure Scripts/*.sh keep Unix LF endings before upload'
+        ]
+      },
+      'upd-usb': {
+        badge: 'Method B (USB)',
+        title: 'Offline USB Pendrive Auto-Update',
+        desc: 'Field update with zero network connection using an authorized USB pendrive containing only <DeviceId>.zip or <DeviceId>_f.zip.',
+        items: [
+          'udev 99-frmc-usb.rules -> frmc-usb-mount.sh mounts /usb/<dev>',
+          'Checks USB serial against update_agent appsettings.json',
+          'Standard checks SoftwareVersion > running config.json; _f.zip forces',
+          'Writes update_status.txt & Cyber security.txt back to USB'
+        ]
+      },
+      'upd-frcm': {
+        badge: 'Method C (FRCM OTA)',
+        title: 'FRCM Desktop App OTA (.zip Only)',
+        desc: 'Customer-safe Ethernet update over port 6164: operator never sees FRMC_CODE, update scripts, SSH passwords, or frmc_private.pem.',
+        items: [
+          'Requires Manufacturer role login; stop measurement if active',
+          'Pre-validates .pkg, .sig, config.json, Device ID, Standard vs _f.zip',
+          '128 KB chunks -> /dev/shm/frmc_ota/ + SHA-256 check + trigger.json',
+          'UpdateAgent installs, restarts frmc.service, FRCM auto-reconnects silently'
+        ]
+      },
+      'upd-engine': {
+        badge: 'UpdateAgent Core',
+        title: 'Shared Security & Verification Pipeline',
+        desc: 'Both USB pendrive updates and FRCM OTA uploads converge into the same RSA-verified, RAM-decrypted installer in UpdateAgent.',
+        items: [
+          'Reads SoftwareVersion from config.json (/data/frmc or /opt/frmc)',
+          'Takes timestamped backup before replacing encrypted files',
+          'Normalizes Scripts/*.sh to LF + chmod +x',
+          'Logs every step to audit log + waits ~15s BIT health confirmation'
+        ]
+      },
+      'role-factory': {
+        badge: 'Role: Factory',
+        title: 'Factory / Build PC Responsibilities',
+        desc: 'Only authorized Build/Factory machines hold frmc_private.pem and unencrypted published FRMC_CODE\\ / UPDATE_AGENT_CODE\\ builds.',
+        items: [
+          'Builds & signs encrypted packages: package_usb_update.ps1',
+          'Provisions new boards: provision_old_board.ps1 / allProvision_board.ps1',
+          'Produces <DeviceId>.zip (Standard) or <DeviceId>_f.zip (Force)'
+        ]
+      },
+      'role-operator': {
+        badge: 'Role: Field/Customer',
+        title: 'Customer / Field Operator Separation',
+        desc: 'Field operators perform Ethernet FRCM OTA or offline USB updates using only the pre-encrypted .zip.',
+        items: [
+          'Uses FRCM Desktop App (Software update -> Update FRMC)',
+          'Supplies ONLY ABCD123.zip or ABCD123_f.zip on CD/pendrive/folder',
+          'Zero access to frmc_private.pem, FRMC_CODE\\, or .ps1 files'
+        ]
+      },
+      'role-qa': {
+        badge: 'Role: QA',
+        title: 'QA Tester PC Verification',
+        desc: 'QA verifies live board encryption, entropy (> 7.0), LUKS2, wrong-key rejection, and runtime services using only the public key.',
+        items: [
+          'test_pi_security.ps1 -BoardIP <BOARD_IP>',
+          'test_usb_entropy.ps1 -ZipPath .\\ABCD123_f.zip',
+          'Uses frmc_pubkey.pem only (never frmc_private.pem)'
+        ]
+      },
+      'role-pi': {
+        badge: 'Role: Device',
+        title: 'Raspberry Pi Security Posture',
+        desc: 'On-board protection guarantees binaries stay encrypted at rest and bound to the individual CM4 CPU serial.',
+        items: [
+          'Public verification key only: /etc/frmc/keys/frmc_pubkey.pem',
+          'V2 protects configs, backups & logs inside LUKS2 /data',
+          'V1 protects binaries on eMMC via AES-256 + RSA + RAM /dev/shm'
+        ]
+      }
+    };
+
+    const TABS = ['overview', 'boot', 'updates', 'roles'];
+
+    function switchTab(name) {
+      TABS.forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function setEditionFilter(mode) {
+      ['both', 'v1', 'v2'].forEach(m => {
+        document.getElementById('ed-' + m).classList.toggle('active', m === mode);
+      });
+      const c1 = document.getElementById('card-v1');
+      const c2 = document.getElementById('card-v2');
+      c1.style.opacity = (mode === 'v2') ? '0.45' : '1';
+      c2.style.opacity = (mode === 'v1') ? '0.45' : '1';
+    }
+
+    function inspect(id) {
+      document.querySelectorAll('.node-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.node === id);
+      });
+      const d = DETAILS[id];
+      if (!d) return;
+      document.getElementById('insp-badge').textContent = d.badge;
+      document.getElementById('insp-title').textContent = d.title;
+      document.getElementById('insp-desc').textContent = d.desc;
+      const list = document.getElementById('insp-list');
+      list.innerHTML = d.items.map(x => `<li>${x.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('');
+      document.getElementById('insp-list-wrap').classList.remove('hidden');
+    }
+
+    inspect('network-ports');
+  </script>
+</body>
+</html>

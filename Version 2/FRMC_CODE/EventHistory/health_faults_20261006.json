@@ -1,0 +1,41 @@
+[
+  {
+    "timestamp": "2026-10-06T06:59:23.6122692Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-10-06T06:59:23.6122692Z",
+    "clearedAt": null
+  },
+  {
+    "timestamp": "2026-10-06T07:04:33.6198052Z",
+    "faultId": 2,
+    "faultType": "DtsCommunicationLost",
+    "isActive": false,
+    "isNewFault": false,
+    "currentValue": 11,
+    "thresholdValue": 10,
+    "description": "DTS communication never established",
+    "details": "Waiting for first DTS response",
+    "firstDetectedAt": "2026-10-06T06:59:23.6122692Z",
+    "clearedAt": "2026-10-06T07:04:33.6198052Z"
+  },
+  {
+    "timestamp": "2026-10-06T07:05:23.2493207Z",
+    "faultId": 3,
+    "faultType": "DtsCommunicationLost",
+    "isActive": true,
+    "isNewFault": true,
+    "currentValue": 49.6310873,
+    "thresholdValue": 10,
+    "description": "DTS communication lost for 50 seconds",
+    "details": "Last communication: 2026-10-06 07:04:33",
+    "firstDetectedAt": "2026-10-06T07:05:23.2493207Z",
+    "clearedAt": null
+  }
+]
